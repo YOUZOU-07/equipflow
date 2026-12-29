@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: equipflow
+      MYSQL_USER: equipflow
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?définir dans .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?définir dans .env}
+    volumes: [dbdata:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uequipflow -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      retries: 30
+  backend:
+    build: .
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?définir dans .env}
+      DATABASE_URL: mysql+pymysql://equipflow:${MYSQL_PASSWORD}@db/equipflow
+      SEED_PASSWORD: ${SEED_PASSWORD:?définir dans .env}
+    depends_on:
+      db: {condition: service_healthy}
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports: ["8080:8080"]
+    depends_on: [backend]
+  sonarqube:
+    image: sonarqube:community
+    profiles: [quality]
+    ports: ["9000:9000"]
+    volumes: [sonardata:/opt/sonarqube/data]
+volumes:
+  dbdata:
+  sonardata:

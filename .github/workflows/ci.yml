@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Dépendances
+        run: pip install -r requirements-dev.txt
+      - name: Compilation
+        run: python -m compileall -q app
+      - name: Tests et couverture
+        run: pytest --cov --cov-report=term --cov-report=xml
+      - name: Analyse SonarQube
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v9
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        with:
+          args: -Dsonar.qualitygate.wait=true
+      - name: Images Docker
+        run: |
+          docker build -t equipflow-backend .
+          docker build -t equipflow-frontend -f docker/frontend.Dockerfile .
