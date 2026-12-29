@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Équipements</h1>
+<form method="get" class="row"><input name="q" value="{{ q }}" placeholder="Nom ou catégorie" aria-label="Recherche"><button>Rechercher</button></form>
+{% if current_user.role == 'admin' %}<p><a href="{{ url_for('equipment.create') }}">+ Ajouter un équipement</a></p>{% endif %}
+<table>
+  <tr><th>Nom</th><th>Catégorie</th><th>N° série</th><th>Lieu</th><th>État</th><th>Actions</th></tr>
+  {% for e in items %}
+  <tr>
+    <td>{{ e.name }}</td><td>{{ e.category }}</td><td>{{ e.serial_number }}</td><td>{{ e.location }}</td>
+    <td>{{ equipment_labels[e.status] }}</td>
+    <td>
+      {% if current_user.role == 'admin' %}
+      <a href="{{ url_for('equipment.edit', item_id=e.id) }}">Modifier</a>
+      <form method="post" action="{{ url_for('equipment.delete', item_id=e.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Supprimer</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="6">Aucun équipement.</td></tr>{% endfor %}
+</table>
+{% endblock %}

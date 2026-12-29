@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Utilisateurs</h1>
+<table>
+  <tr><th>Nom</th><th>E-mail</th><th>Rôle</th></tr>
+  {% for u in items %}
+  <tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>
+    <form method="post" action="{{ url_for('users.change_role', user_id=u.id) }}" class="row">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <select name="role" aria-label="Rôle">{% for v, l in role_labels.items() %}<option value="{{ v }}" {{ 'selected' if v == u.role }}>{{ l }}</option>{% endfor %}</select>
+      <button>OK</button>
+    </form></td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

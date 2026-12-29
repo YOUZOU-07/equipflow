@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tableau de bord</h1>
+<div class="grid">
+  <div class="card"><b>{{ kpis.equipment_total }}</b>Équipements</div>
+  <div class="card"><b>{{ kpis.availability_rate }} %</b>Disponibilité</div>
+  <div class="card"><b>{{ kpis.upcoming_reservations }}</b>Réservations à venir</div>
+  <div class="card"><b>{{ kpis.tickets_by_status.get('open', 0) }}</b>Tickets ouverts</div>
+  <div class="card"><b>{{ kpis.tickets_by_status.get('in_progress', 0) }}</b>Tickets en cours</div>
+  <div class="card"><b>{{ kpis.mean_resolution_hours }} h</b>Résolution moyenne</div>
+</div>
+{% endblock %}

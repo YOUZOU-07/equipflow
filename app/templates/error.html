@@ -1,0 +1,2 @@
+{% extends "base.html" %}
+{% block content %}<h1>Erreur {{ error.code }}</h1><p>{{ "Accès refusé." if error.code == 403 else "Page introuvable." }}</p>{% endblock %}

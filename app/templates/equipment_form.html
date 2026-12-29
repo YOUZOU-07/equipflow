@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="card narrow">
+  <h1>{{ 'Modifier' if item else 'Ajouter' }} un équipement</h1>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for field, label in [('name','Nom'),('category','Catégorie'),('serial_number','N° de série'),('location','Lieu')] %}
+  <label>{{ label }} <input name="{{ field }}" required value="{{ request.form.get(field, item[field] if item else '') }}"></label>
+  {% endfor %}
+  <label>État <select name="status">
+    {% for value, label in equipment_labels.items() %}<option value="{{ value }}" {{ 'selected' if item and item.status == value }}>{{ label }}</option>{% endfor %}
+  </select></label>
+  <button>Enregistrer</button>
+</form>
+{% endblock %}

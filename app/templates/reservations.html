@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Réservations</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Équipement <select name="equipment_id" required>{% for e in equipment %}<option value="{{ e.id }}">{{ e.name }} ({{ e.location }})</option>{% endfor %}</select></label>
+  <label>Début <input type="datetime-local" name="start_at" required></label>
+  <label>Fin <input type="datetime-local" name="end_at" required></label>
+  <button>Réserver</button>
+</form>
+<table>
+  <tr><th>Équipement</th><th>Par</th><th>Début</th><th>Fin</th><th>État</th><th></th></tr>
+  {% for r in items %}
+  <tr>
+    <td>{{ r.equipment.name }}</td><td>{{ r.user.name }}</td>
+    <td>{{ r.start_at.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ r.end_at.strftime('%d/%m/%Y %H:%M') }}</td>
+    <td>{{ reservation_labels[r.status] }}</td>
+    <td>{% if r.status == 'confirmed' %}<form method="post" action="{{ url_for('reservations.cancel', item_id=r.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Annuler</button></form>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="6">Aucune réservation.</td></tr>{% endfor %}
+</table>
+{% endblock %}

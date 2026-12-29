@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info:
+  title: EquipFlow API
+  version: 1.0.0
+  description: Connectez-vous d'abord sur /login (session par cookie).
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: session}
+security: [{session: []}]
+paths:
+  /api/equipment:
+    get:
+      summary: Liste des équipements
+      responses:
+        "200": {description: OK}
+        "302": {description: Non authentifié}
+  /api/kpis:
+    get:
+      summary: Indicateurs (admin, technicien)
+      responses:
+        "200": {description: OK}
+        "403": {description: Rôle insuffisant}

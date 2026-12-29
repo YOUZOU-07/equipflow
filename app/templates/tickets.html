@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Incidents et maintenance</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Équipement <select name="equipment_id">{% for e in equipment %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}</select></label>
+  <label>Titre <input name="title" maxlength="120" required></label>
+  <label>Description <textarea name="description" required></textarea></label>
+  <label>Priorité <select name="priority">{% for v, l in priority_labels.items() %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+  <button>Signaler</button>
+</form>
+{% for t in items %}
+<article class="card">
+  <h2>#{{ t.id }} {{ t.title }}</h2>
+  <p>{{ t.equipment.name }} · {{ priority_labels[t.priority] }} · {{ ticket_labels[t.status] }} · signalé par {{ t.reporter.name }}</p>
+  <p>{{ t.description }}</p>
+  <p>Technicien : {{ t.technician.name if t.technician else 'non assigné' }}{% if t.intervention %} · {{ t.intervention }}{% endif %}</p>
+  {% if current_user.role == 'admin' or (current_user.role == 'technician' and t.technician_id in (none, current_user.id)) %}
+  <form method="post" action="{{ url_for('tickets.update', item_id=t.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if current_user.role == 'admin' %}
+    <label>Assigner <select name="technician_id"><option value="">—</option>{% for u in technicians %}<option value="{{ u.id }}" {{ 'selected' if u.id == t.technician_id }}>{{ u.name }}</option>{% endfor %}</select></label>
+    {% endif %}
+    <label>État <select name="status">{% for v, l in ticket_labels.items() %}<option value="{{ v }}" {{ 'selected' if v == t.status }}>{{ l }}</option>{% endfor %}</select></label>
+    <label>Intervention <textarea name="intervention">{{ t.intervention }}</textarea></label>
+    <button>Mettre à jour</button>
+  </form>
+  {% endif %}
+</article>
+{% else %}<p>Aucun ticket.</p>{% endfor %}
+{% endblock %}
