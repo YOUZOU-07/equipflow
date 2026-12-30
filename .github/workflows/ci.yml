@@ -24,7 +24,7 @@ jobs:
       - name: Tests et couverture
         run: pytest --cov --cov-report=term --cov-report=xml
       - name: Analyse SonarQube
-        if: env.SONAR_TOKEN != ''
+        if: env.SONAR_TOKEN != '' && (github.ref == 'refs/heads/main' || github.base_ref == 'main')
         uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
